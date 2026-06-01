@@ -35,7 +35,7 @@ The server runs either as a **JavaFX GUI** or a **headless CLI** process, and in
 
 ```
 Your App  →  Appender / JdbsClient  →  TCP :6218  →  JDBS Server
-                                       (NDJSON)        └─ GUI  (JavaFX)
+                                       (NDJSON)        └─ GUI  (JavaFX) 
                                                         └─ CLI  (headless)
 ```
 
