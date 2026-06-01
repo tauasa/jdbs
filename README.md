@@ -1,4 +1,4 @@
-# JDBS – Java Debug Bridge Server
+## JDBS – Java Debug Bridge Server
 
 A lightweight TCP debug-logging server for Java applications. Clients connect over a plain TCP socket and stream structured JSON log events — including **optional PNG/JPG image attachments** — to the server in real time.
 
@@ -574,12 +574,12 @@ jdbs/
 │   ├── pom.xml
 │   └── src/main/
 │       ├── java/org/tauasa/apps/jdbs/
-│       │   ├── Main.java            ← entry point (GUI vs CLI dispatch)
+│       │   ├── Main.java              ← entry point (GUI vs CLI dispatch)
 │       │   ├── model/
-│       │   │   ├── LogEvent.java    ← wire DTO (server-side)
-│       │   │   └── LogLevel.java    ← level enum
+│       │   │   ├── LogEvent.java      ← wire DTO (server-side)
+│       │   │   └── LogLevel.java      ← level enum
 │       │   ├── server/
-│       │   │   ├── JdbsServer.java  ← TCP accept loop + event dispatch
+│       │   │   ├── JdbsServer.java    ← TCP accept loop + event dispatch
 │       │   │   ├── ClientHandler.java ← per-connection handler thread
 │       │   │   └── ServerConfig.java  ← persisted settings
 │       │   ├── gui/
@@ -595,7 +595,7 @@ jdbs/
 │           ├── dark.css               ← JavaFX dark theme
 │           └── jdbs-icon-{16,32,48,64,128,256}.png
 │
-└── jdbs-client/                     ← client library
+└── jdbs-client/                       ← client library
     ├── pom.xml
     └── src/main/
         ├── java/org/tauasa/apps/jdbs/client/
