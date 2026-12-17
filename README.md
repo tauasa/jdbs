@@ -256,7 +256,11 @@ Choose the jar that matches your setup:
 |-----|----------|-------------|
 | `jdbs-client-1.0.0-fat.jar` | Transport + Log4j2 + Logback | Drop-in; zero other deps needed |
 | `jdbs-client-1.0.0-lite.jar` | Transport + Jackson only | Already have a logging framework; or using `JdbsClient` API directly |
-| Maven dependency (thin) | Just JDBS classes | Manage deps via Maven yourself |
+| Maven dependency (thin) | Just JDBS classes, plus Jackson | Manage deps via Maven yourself |
+
+The thin jar's Log4j2 and Logback dependencies are optional: an app gets
+neither from JDBS, and uses the one it already logs with. `JdbsClient` needs
+neither.
 
 ---
 
@@ -270,6 +274,8 @@ Choose the jar that matches your setup:
     <version>1.0.0</version>
 </dependency>
 ```
+
+Your app also needs `logback-classic`, which it has if it already logs with Logback.
 
 **`logback.xml`:**
 ```xml
@@ -337,6 +343,8 @@ public class OrderService {
     <version>1.0.0</version>
 </dependency>
 ```
+
+Your app also needs `log4j-core`, which it has if it already logs with Log4j2.
 
 **`log4j2.xml`** — the client jar registers the `<Jdbs>` plugin with Log4j2, so no
 `packages` attribute is needed (Log4j2 has deprecated package scanning):

@@ -8,7 +8,7 @@
   <parent>
     <groupId>org.tauasa</groupId>
     <artifactId>jdbs-parent</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.0-SNAPSHOT</version>
   </parent>
 
   <artifactId>jdbs-examples</artifactId>
@@ -29,6 +29,17 @@
       <groupId>org.tauasa</groupId>
       <artifactId>jdbs-client</artifactId>
       <version>${project.version}</version>
+    </dependency>
+
+    <!-- jdbs-client's logging frameworks are optional, so the examples name
+         the two they use -->
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
     </dependency>
 
     <!-- Log4j2's JSON layout, for the stock Socket appender example -->
