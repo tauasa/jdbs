@@ -39,7 +39,7 @@ import java.util.List;
 /**
  * Primary JDBS application window.
  *
- * <h3>Layout</h3>
+ * <h2>Layout</h2>
  * <pre>
  *  ┌─ MenuBar ─────────────────────────────────────────────────┐
  *  ├─ ToolBar (level filter, search, clear) ───────────────────┤

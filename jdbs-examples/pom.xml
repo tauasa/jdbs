@@ -6,7 +6,7 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>org.tauasa.apps</groupId>
+    <groupId>org.tauasa</groupId>
     <artifactId>jdbs-parent</artifactId>
     <version>1.0.0</version>
   </parent>
@@ -26,7 +26,7 @@
 
   <dependencies>
     <dependency>
-      <groupId>org.tauasa.apps</groupId>
+      <groupId>org.tauasa</groupId>
       <artifactId>jdbs-client</artifactId>
       <version>${project.version}</version>
     </dependency>
@@ -46,7 +46,7 @@
 
     <!-- Tests run every example against a real JDBS server -->
     <dependency>
-      <groupId>org.tauasa.apps</groupId>
+      <groupId>org.tauasa</groupId>
       <artifactId>jdbs-server</artifactId>
       <version>${project.version}</version>
       <scope>test</scope>

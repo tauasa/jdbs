@@ -10,7 +10,7 @@ import org.tauasa.apps.jdbs.client.JdbsClientEvent;
 /**
  * Logback appender that forwards {@link ILoggingEvent}s to a JDBS server.
  *
- * <h3>logback.xml configuration</h3>
+ * <h2>logback.xml configuration</h2>
  * <pre>{@code
  * <configuration>
  *   <appender name="JDBS" class="org.tauasa.apps.jdbs.client.logback.JdbsLogbackAppender">
@@ -26,7 +26,7 @@ import org.tauasa.apps.jdbs.client.JdbsClientEvent;
  * </configuration>
  * }</pre>
  *
- * <h3>Attaching images</h3>
+ * <h2>Attaching images</h2>
  * Call {@link JdbsClientConnection#attachImage(byte[], String)} on the current
  * thread immediately before the log statement.  The image is consumed and
  * cleared automatically after the first send.

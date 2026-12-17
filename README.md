@@ -265,7 +265,7 @@ Choose the jar that matches your setup:
 **Maven dependency:**
 ```xml
 <dependency>
-    <groupId>org.tauasa.apps</groupId>
+    <groupId>org.tauasa</groupId>
     <artifactId>jdbs-client</artifactId>
     <version>1.0.0</version>
 </dependency>
@@ -332,7 +332,7 @@ public class OrderService {
 **Maven dependency:**
 ```xml
 <dependency>
-    <groupId>org.tauasa.apps</groupId>
+    <groupId>org.tauasa</groupId>
     <artifactId>jdbs-client</artifactId>
     <version>1.0.0</version>
 </dependency>
@@ -400,7 +400,7 @@ java -cp myapp.jar:jdbs-client-1.0.0-lite.jar com.example.Main
 **Maven (system scope, local jar):**
 ```xml
 <dependency>
-    <groupId>org.tauasa.apps</groupId>
+    <groupId>org.tauasa</groupId>
     <artifactId>jdbs-client</artifactId>
     <version>1.0.0</version>
     <classifier>lite</classifier>

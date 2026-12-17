@@ -19,19 +19,19 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * Thread-safe TCP connection to a JDBS server.
  *
- * <h3>Protocol</h3>
+ * <h2>Protocol</h2>
  * Each {@link JdbsClientEvent} is serialized to a compact single-line JSON object
  * (no pretty-printing) followed by a newline ({@code \n}) — i.e. newline-delimited
  * JSON (NDJSON).  The server's {@code ClientHandler} splits on newlines to
  * demarcate individual events.
  *
- * <h3>Reconnect</h3>
+ * <h2>Reconnect</h2>
  * If the connection is lost, a background scheduler retries at the configured
  * {@link JdbsClientConfig#getReconnectDelayMs()} interval.  Calls to
  * {@link #send(JdbsClientEvent)} during a disconnect are silently dropped to
  * avoid blocking application threads.
  *
- * <h3>Image attachment</h3>
+ * <h2>Image attachment</h2>
  * Images are embedded as Base64-encoded bytes in the {@code img} field.
  * Callers can attach an image to the <em>next</em> log event from the
  * <em>current thread</em> via the MDC-style ThreadLocal helpers:

@@ -1,16 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- The modules inherit url and scm as they are, rather than with their own
+     name appended: the repo has one home page. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
-                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd"
+         child.project.url.inherit.append.path="false">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>org.tauasa.apps</groupId>
+  <groupId>org.tauasa</groupId>
   <artifactId>jdbs-parent</artifactId>
   <version>1.0.0</version>
   <packaging>pom</packaging>
   <name>JDBS Parent</name>
   <description>Java Debug Bridge Server – multi-module parent POM</description>
+  <url>https://github.com/tauasa/jdbs</url>
+  <inceptionYear>2026</inceptionYear>
+
+  <!-- Maven Central requires licenses, developers and scm. -->
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/license/mit</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>tauasa</id>
+      <name>Tauasa Timoteo</name>
+      <email>tui@tauasa.org</email>
+      <url>https://github.com/tauasa</url>
+    </developer>
+  </developers>
+
+  <scm child.scm.connection.inherit.append.path="false"
+       child.scm.developerConnection.inherit.append.path="false"
+       child.scm.url.inherit.append.path="false">
+    <connection>scm:git:https://github.com/tauasa/jdbs.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/tauasa/jdbs.git</developerConnection>
+    <url>https://github.com/tauasa/jdbs</url>
+    <tag>HEAD</tag>
+  </scm>
+
+  <issueManagement>
+    <system>GitHub</system>
+    <url>https://github.com/tauasa/jdbs/issues</url>
+  </issueManagement>
 
   <modules>
     <module>jdbs-server</module>
@@ -22,6 +59,9 @@
     <java.version>21</java.version>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <!-- Fixed timestamps in the jars, so the same source builds byte-identical artifacts. -->
+    <project.build.outputTimestamp>2026-12-16T00:00:00Z</project.build.outputTimestamp>
 
     <!-- Dependency versions -->
     <javafx.version>21.0.3</javafx.version>
@@ -39,6 +79,11 @@
     <maven-shade.version>3.5.3</maven-shade.version>
     <maven-jar.version>3.4.1</maven-jar.version>
     <maven-surefire.version>3.5.2</maven-surefire.version>
+    <maven-source.version>3.3.1</maven-source.version>
+    <maven-javadoc.version>3.11.2</maven-javadoc.version>
+    <maven-enforcer.version>3.5.0</maven-enforcer.version>
+    <maven-gpg.version>3.2.7</maven-gpg.version>
+    <central-publishing.version>0.12.0</central-publishing.version>
     <javafx-maven-plugin.version>0.0.8</javafx-maven-plugin.version>
 
     <!--
@@ -130,4 +175,96 @@
       </plugins>
     </pluginManagement>
   </build>
+
+  <profiles>
+    <!--
+      Signs every artifact and uploads jdbs-parent and jdbs-client to the Maven
+      Central Portal:
+        mvn -Prelease clean deploy
+      Needs a GPG key, and a Central Portal user token in ~/.m2/settings.xml
+      under <server><id>central</id>. The upload stops at "validated": a person
+      checks it and presses Publish in the portal, because a Central release
+      can't be deleted.
+
+      jdbs-server (a desktop app, with JavaFX natives for the machine that built
+      it) and jdbs-examples aren't published. To check the bundle without
+      uploading it, add -DskipUpload; it's written to target/central-publishing/.
+    -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-enforcer-plugin</artifactId>
+            <version>${maven-enforcer.version}</version>
+            <executions>
+              <execution>
+                <id>enforce-release</id>
+                <goals><goal>enforce</goal></goals>
+                <configuration>
+                  <rules>
+                    <requireReleaseVersion><message>Central takes no -SNAPSHOT versions.</message></requireReleaseVersion>
+                    <requireReleaseDeps/>
+                    <requireJavaVersion><version>[17,)</version></requireJavaVersion>
+                    <requireMavenVersion><version>[3.6.3,)</version></requireMavenVersion>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- Central requires a sources and a javadoc jar beside each jar. -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <version>${maven-source.version}</version>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals><goal>jar-no-fork</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <version>${maven-javadoc.version}</version>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals><goal>jar</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>${maven-gpg.version}</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals><goal>sign</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>${central-publishing.version}</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>false</autoPublish>
+              <waitUntil>validated</waitUntil>
+              <excludeArtifacts>
+                <artifact>jdbs-server</artifact>
+                <artifact>jdbs-examples</artifact>
+              </excludeArtifacts>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

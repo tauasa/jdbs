@@ -6,7 +6,7 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>org.tauasa.apps</groupId>
+    <groupId>org.tauasa</groupId>
     <artifactId>jdbs-parent</artifactId>
     <version>1.0.0</version>
   </parent>
@@ -135,7 +135,7 @@
               <!-- Exclude appender sub-packages from the JDBS classes themselves -->
               <filters>
                 <filter>
-                  <artifact>org.tauasa.apps:jdbs-client</artifact>
+                  <artifact>org.tauasa:jdbs-client</artifact>
                   <excludes>
                     <exclude>org/tauasa/apps/jdbs/client/log4j/**</exclude>
                     <exclude>org/tauasa/apps/jdbs/client/logback/**</exclude>
