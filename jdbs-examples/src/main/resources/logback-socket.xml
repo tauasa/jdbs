@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logback sending to JDBS with no JDBS jar in the app, through the Logstash
+  encoder's TCP socket appender. In your app, name this file logback.xml.
+
+  Needs logstash-logback-encoder on the classpath:
+
+    <dependency>
+      <groupId>net.logstash.logback</groupId>
+      <artifactId>logstash-logback-encoder</artifactId>
+      <version>8.0</version>
+    </dependency>
+
+  Logback's own ch.qos.logback.classic.net.SocketAppender can't be used: it
+  sends serialised Java objects, and JDBS reads JSON lines.
+
+  JDBS reads one JSON object per line with short field names: t (epoch
+  milliseconds), l (level), n (logger), th (thread) and m (message). The
+  providers below write exactly those, and the encoder ends each event with a
+  line break. JDBS ignores any other field, so you can add your own.
+
+  Images can't be sent this way; use JdbsLogbackAppender for those.
+-->
+<configuration>
+
+  <appender name="Console" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <!-- Sends from its own thread, and reconnects if JDBS goes away. -->
+  <appender name="JDBS" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+    <destination>${jdbs.host:-localhost}:${jdbs.port:-6218}</destination>
+    <reconnectionDelay>5 seconds</reconnectionDelay>
+    <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+      <providers>
+        <timestamp>
+          <fieldName>t</fieldName>
+          <pattern>[UNIX_TIMESTAMP_AS_NUMBER]</pattern>
+        </timestamp>
+        <logLevel>
+          <fieldName>l</fieldName>
+        </logLevel>
+        <loggerName>
+          <fieldName>n</fieldName>
+        </loggerName>
+        <threadName>
+          <fieldName>th</fieldName>
+        </threadName>
+        <message>
+          <fieldName>m</fieldName>
+        </message>
+      </providers>
+    </encoder>
+  </appender>
+
+  <root level="DEBUG">
+    <appender-ref ref="Console"/>
+    <appender-ref ref="JDBS"/>
+  </root>
+
+</configuration>

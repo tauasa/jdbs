@@ -15,6 +15,7 @@
   <modules>
     <module>jdbs-server</module>
     <module>jdbs-client</module>
+    <module>jdbs-examples</module>
   </modules>
 
   <properties>

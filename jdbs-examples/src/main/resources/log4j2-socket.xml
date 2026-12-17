@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Log4j2's own Socket appender, sending to JDBS with no JDBS jar in the app.
+  In your app, name this file log4j2.xml.
+
+  Needs log4j-core and log4j-layout-template-json on the classpath:
+
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-layout-template-json</artifactId>
+      <version>2.23.1</version>
+    </dependency>
+
+  JDBS reads one JSON object per line with short field names: t (epoch
+  milliseconds), l (level), n (logger), th (thread) and m (message). The
+  template below writes exactly those, and the layout ends each event with a
+  line break. JDBS ignores any other field, so you can add your own.
+
+  Images can't be sent this way; use the <Jdbs> appender for those.
+-->
+<Configuration status="WARN">
+
+  <Appenders>
+    <Console name="Console" target="SYSTEM_OUT">
+      <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level [%t] %logger{36} - %msg%n"/>
+    </Console>
+
+    <!-- immediateFail="false" with a reconnection delay: the app starts even
+         when JDBS isn't running, and connects once it is. -->
+    <Socket name="JDBS"
+            host="${sys:jdbs.host:-localhost}"
+            port="${sys:jdbs.port:-6218}"
+            protocol="TCP"
+            immediateFail="false"
+            reconnectionDelayMillis="5000">
+      <JsonTemplateLayout eventTemplate='{
+          "t":  {"$resolver": "timestamp", "epoch": {"unit": "millis", "rounded": true}},
+          "l":  {"$resolver": "level", "field": "name"},
+          "n":  {"$resolver": "logger", "field": "name"},
+          "th": {"$resolver": "thread", "field": "name"},
+          "m":  {"$resolver": "message", "stringified": true}
+        }'/>
+    </Socket>
+  </Appenders>
+
+  <Loggers>
+    <Root level="DEBUG">
+      <AppenderRef ref="Console"/>
+      <AppenderRef ref="JDBS"/>
+    </Root>
+  </Loggers>
+
+</Configuration>
