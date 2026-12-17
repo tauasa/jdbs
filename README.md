@@ -1,5 +1,7 @@
 ## JDBS – Java Debug Bridge Server
 
+[![Maven Central](https://img.shields.io/maven-central/v/org.tauasa/jdbs-client)](https://central.sonatype.com/artifact/org.tauasa/jdbs-client)
+
 A lightweight TCP debug-logging server for Java applications. Clients connect over a plain TCP socket and stream structured JSON log events — including **optional PNG/JPG image attachments** — to the server in real time.
 
 The server runs either as a **JavaFX GUI** or a **headless CLI** process, and integrates with **Log4j2**, **SLF4J/Logback**, or directly via a **lite API jar**.
