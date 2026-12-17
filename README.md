@@ -20,11 +20,13 @@ The server runs either as a **JavaFX GUI** or a **headless CLI** process, and in
    - [Logback / SLF4J](#logback--slf4j)  
    - [Log4j2](#log4j2)  
    - [Direct API (lite jar)](#direct-api-lite-jar)  
+   - [Socket appenders (no JDBS jar)](#socket-appenders-no-jdbs-jar)  
 8. [Sending Images](#sending-images)  
 9. [GUI Reference](#gui-reference)  
 10. [Protocol Reference](#protocol-reference)  
-11. [Project Structure](#project-structure)
-12. [Examples](https://github.com/tauasa/jdbs-hello-world)
+11. [Examples](#examples)  
+12. [Tests](#tests)  
+13. [Project Structure](#project-structure)
 
 ---
 
@@ -63,7 +65,7 @@ Each log event is a single-line JSON object (**NDJSON**) written to the TCP sock
 git clone https://github.com/tauasa/jdbs.git
 cd jdbs
 
-# Build everything (server fat jar + client fat jar + client lite jar)
+# Build everything (server fat jar + client fat jar + client lite jar) and run the tests
 mvn clean package
 
 # Output artifacts:
@@ -254,7 +256,11 @@ Choose the jar that matches your setup:
 |-----|----------|-------------|
 | `jdbs-client-1.0.0-fat.jar` | Transport + Log4j2 + Logback | Drop-in; zero other deps needed |
 | `jdbs-client-1.0.0-lite.jar` | Transport + Jackson only | Already have a logging framework; or using `JdbsClient` API directly |
-| Maven dependency (thin) | Just JDBS classes | Manage deps via Maven yourself |
+| Maven dependency (thin) | Just JDBS classes, plus Jackson | Manage deps via Maven yourself |
+
+The thin jar's Log4j2 and Logback dependencies are optional: an app gets
+neither from JDBS, and uses the one it already logs with. `JdbsClient` needs
+neither.
 
 ---
 
@@ -263,11 +269,13 @@ Choose the jar that matches your setup:
 **Maven dependency:**
 ```xml
 <dependency>
-    <groupId>org.tauasa.apps</groupId>
+    <groupId>org.tauasa</groupId>
     <artifactId>jdbs-client</artifactId>
     <version>1.0.0</version>
 </dependency>
 ```
+
+Your app also needs `logback-classic`, which it has if it already logs with Logback.
 
 **`logback.xml`:**
 ```xml
@@ -320,6 +328,9 @@ public class OrderService {
 > SLF4J is just an API — Logback is the binding.  Use the `JdbsLogbackAppender`  
 > and you get full SLF4J support automatically.
 
+> JDBS shows each event's message. An exception passed to the logger, as in  
+> `log.error("…", order.getId(), e)`, isn't sent, so its stack trace doesn't appear.
+
 ---
 
 ### Log4j2
@@ -327,17 +338,19 @@ public class OrderService {
 **Maven dependency:**
 ```xml
 <dependency>
-    <groupId>org.tauasa.apps</groupId>
+    <groupId>org.tauasa</groupId>
     <artifactId>jdbs-client</artifactId>
     <version>1.0.0</version>
 </dependency>
 ```
 
-**`log4j2.xml`** — note the `packages` attribute that points Log4j2 at the JDBS plugin:
+Your app also needs `log4j-core`, which it has if it already logs with Log4j2.
+
+**`log4j2.xml`** — the client jar registers the `<Jdbs>` plugin with Log4j2, so no
+`packages` attribute is needed (Log4j2 has deprecated package scanning):
 
 ```xml
-<Configuration status="WARN"
-               packages="org.tauasa.apps.jdbs.client.log4j">
+<Configuration status="WARN">
   <Appenders>
 
     <Console name="Console" target="SYSTEM_OUT">
@@ -395,7 +408,7 @@ java -cp myapp.jar:jdbs-client-1.0.0-lite.jar com.example.Main
 **Maven (system scope, local jar):**
 ```xml
 <dependency>
-    <groupId>org.tauasa.apps</groupId>
+    <groupId>org.tauasa</groupId>
     <artifactId>jdbs-client</artifactId>
     <version>1.0.0</version>
     <classifier>lite</classifier>
@@ -441,6 +454,53 @@ client.close();
 
 ---
 
+### Socket appenders (no JDBS jar)
+
+JDBS reads one JSON object per line (see the [Protocol Reference](#protocol-reference)),
+so a logging framework's own TCP appender can feed it, with no JDBS jar in the
+app, as long as it writes JDBS's field names. Images can't be sent this way.
+
+**Log4j2's `Socket` appender**, with `log4j-layout-template-json` on the classpath:
+
+```xml
+<Socket name="JDBS" host="localhost" port="6218" protocol="TCP"
+        immediateFail="false" reconnectionDelayMillis="5000">
+  <JsonTemplateLayout eventTemplate='{
+      "t":  {"$resolver": "timestamp", "epoch": {"unit": "millis", "rounded": true}},
+      "l":  {"$resolver": "level", "field": "name"},
+      "n":  {"$resolver": "logger", "field": "name"},
+      "th": {"$resolver": "thread", "field": "name"},
+      "m":  {"$resolver": "message", "stringified": true}
+    }'/>
+</Socket>
+```
+
+**Logback**: its own `SocketAppender` sends serialised Java objects, which JDBS
+can't read. The Logstash encoder's TCP appender (`net.logstash.logback:logstash-logback-encoder`)
+sends JSON lines instead:
+
+```xml
+<appender name="JDBS" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+  <destination>localhost:6218</destination>
+  <reconnectionDelay>5 seconds</reconnectionDelay>
+  <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+    <providers>
+      <timestamp><fieldName>t</fieldName><pattern>[UNIX_TIMESTAMP_AS_NUMBER]</pattern></timestamp>
+      <logLevel><fieldName>l</fieldName></logLevel>
+      <loggerName><fieldName>n</fieldName></loggerName>
+      <threadName><fieldName>th</fieldName></threadName>
+      <message><fieldName>m</fieldName></message>
+    </providers>
+  </encoder>
+</appender>
+```
+
+The full files, with a console appender and the dependency each needs, are
+[`log4j2-socket.xml`](jdbs-examples/src/main/resources/log4j2-socket.xml) and
+[`logback-socket.xml`](jdbs-examples/src/main/resources/logback-socket.xml).
+
+---
+
 ## Sending Images
 
 All three clients support embedding a PNG or JPG image in any log event.  
@@ -459,6 +519,10 @@ JdbsClientConnection.attachImage(png, "PNG");
 log.info("Dashboard snapshot captured");   // image travels with this event
 // attachImage is cleared automatically after the send
 ```
+
+> The image is kept for the thread that logs. Behind Logback's `AsyncAppender`,  
+> or any appender that sends from another thread, it's lost: send directly, or  
+> use `JdbsClient`'s image methods.
 
 ### Via `JdbsClient` (direct)
 
@@ -559,6 +623,56 @@ Event with image:
 
 ---
 
+## Examples
+
+[`jdbs-examples/`](jdbs-examples/) has a small program for each way of sending
+events, and the config it uses:
+
+| Example | Shows | Config |
+|---------|-------|--------|
+| [`DirectApiExample`](jdbs-examples/src/main/java/org/tauasa/apps/jdbs/examples/DirectApiExample.java) | `JdbsClient`, every level | — |
+| [`ImageExample`](jdbs-examples/src/main/java/org/tauasa/apps/jdbs/examples/ImageExample.java) | A PNG chart, through `JdbsClient` and through SLF4J | [`logback-jdbs.xml`](jdbs-examples/src/main/resources/logback-jdbs.xml) |
+| [`LogbackAppenderExample`](jdbs-examples/src/main/java/org/tauasa/apps/jdbs/examples/LogbackAppenderExample.java) | SLF4J with `JdbsLogbackAppender` | [`logback-jdbs.xml`](jdbs-examples/src/main/resources/logback-jdbs.xml) |
+| [`Log4j2AppenderExample`](jdbs-examples/src/main/java/org/tauasa/apps/jdbs/examples/Log4j2AppenderExample.java) | Log4j2 with the `<Jdbs>` appender | [`log4j2-jdbs.xml`](jdbs-examples/src/main/resources/log4j2-jdbs.xml) |
+| [`Log4j2SocketAppenderExample`](jdbs-examples/src/main/java/org/tauasa/apps/jdbs/examples/Log4j2SocketAppenderExample.java) | Log4j2's own `Socket` appender | [`log4j2-socket.xml`](jdbs-examples/src/main/resources/log4j2-socket.xml) |
+| [`LogbackSocketAppenderExample`](jdbs-examples/src/main/java/org/tauasa/apps/jdbs/examples/LogbackSocketAppenderExample.java) | Logback with the Logstash TCP appender | [`logback-socket.xml`](jdbs-examples/src/main/resources/logback-socket.xml) |
+
+Start a server, then run one from the project root:
+
+```bash
+./start-jdbs.sh --cli &          # or the GUI
+mvn -q install -DskipTests       # once, so the examples can find jdbs-client
+mvn -q -pl jdbs-examples compile exec:java \
+    -Dexec.mainClass=org.tauasa.apps.jdbs.examples.DirectApiExample
+```
+
+They send to `localhost:6218`; add `-Djdbs.host=… -Djdbs.port=…` to send
+elsewhere. Each loads its config by name, because they share one project; in
+your own app, name the file `logback.xml` or `log4j2.xml`.
+
+[jdbs-hello-world](https://github.com/tauasa/jdbs-hello-world) is a separate
+project with fuller demos.
+
+---
+
+## Tests
+
+```bash
+mvn verify
+```
+
+runs every module's tests, with no JDBS server or display needed:
+
+| Module | Covers |
+|--------|--------|
+| `jdbs-client` | The wire format, level filtering, image attachment, reconnecting, and both appenders, against a stand-in server on a free port |
+| `jdbs-server` | Parsing, the address taken from the socket, malformed lines, UTF-8, client counts and limits, disconnecting a client, and stopping |
+| `jdbs-examples` | Each example run against a real `JdbsServer`, checking every event it receives |
+
+The tests never save server settings, so your own preferences stay as they are.
+
+---
+
 ## Project Structure
 
 ```
@@ -595,23 +709,32 @@ jdbs/
 │           ├── dark.css               ← JavaFX dark theme
 │           └── jdbs-icon-{16,32,48,64,128,256}.png
 │
-└── jdbs-client/                       ← client library
+├── jdbs-client/                       ← client library
+│   ├── pom.xml
+│   └── src/main/
+│       ├── java/org/tauasa/apps/jdbs/client/
+│       │   ├── JdbsClientConfig.java     ← config POJO (builder pattern)
+│       │   ├── JdbsClientConnection.java ← thread-safe TCP transport
+│       │   ├── JdbsClientEvent.java      ← wire DTO (client-side)
+│       │   ├── api/
+│       │   │   └── JdbsClient.java       ← programmatic façade (lite jar)
+│       │   ├── log4j/
+│       │   │   └── JdbsLog4j2Appender.java
+│       │   └── logback/
+│       │       └── JdbsLogbackAppender.java
+│       └── resources/
+│           ├── log4j2-jdbs-example.xml
+│           └── logback-jdbs-example.xml
+│
+└── jdbs-examples/                     ← runnable examples (not published)
     ├── pom.xml
-    └── src/main/
-        ├── java/org/tauasa/apps/jdbs/client/
-        │   ├── JdbsClientConfig.java     ← config POJO (builder pattern)
-        │   ├── JdbsClientConnection.java ← thread-safe TCP transport
-        │   ├── JdbsClientEvent.java      ← wire DTO (client-side)
-        │   ├── api/
-        │   │   └── JdbsClient.java       ← programmatic façade (lite jar)
-        │   ├── log4j/
-        │   │   └── JdbsLog4j2Appender.java
-        │   └── logback/
-        │       └── JdbsLogbackAppender.java
-        └── resources/
-            ├── log4j2-jdbs-example.xml
-            └── logback-jdbs-example.xml
+    └── src/
+        ├── main/java/org/tauasa/apps/jdbs/examples/   ← one program per way of sending
+        ├── main/resources/            ← logback-jdbs, log4j2-jdbs, log4j2-socket, logback-socket
+        └── test/java/…/ExamplesTest.java  ← runs each against a real server
 ```
+
+Each module's tests are under its own `src/test/java/`.
 
 ---
 

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.tauasa</groupId>
+    <artifactId>jdbs-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>jdbs-examples</artifactId>
+  <name>JDBS Examples</name>
+  <description>
+    Small, runnable examples of sending events to JDBS: the JdbsClient API, an
+    image attachment, the Logback and Log4j2 appenders, and the stock Log4j2 and
+    Logstash socket appenders. Its tests run each one against a real JDBS server.
+  </description>
+
+  <properties>
+    <!-- Examples to read and run, not a library to publish -->
+    <maven.deploy.skip>true</maven.deploy.skip>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.tauasa</groupId>
+      <artifactId>jdbs-client</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
+    <!-- jdbs-client's logging frameworks are optional, so the examples name
+         the two they use -->
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+    </dependency>
+
+    <!-- Log4j2's JSON layout, for the stock Socket appender example -->
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-layout-template-json</artifactId>
+    </dependency>
+
+    <!-- Logback's stock SocketAppender sends serialised Java objects, which
+         JDBS can't read; Logstash's TCP appender sends JSON lines it can. -->
+    <dependency>
+      <groupId>net.logstash.logback</groupId>
+      <artifactId>logstash-logback-encoder</artifactId>
+    </dependency>
+
+    <!-- Tests run every example against a real JDBS server -->
+    <dependency>
+      <groupId>org.tauasa</groupId>
+      <artifactId>jdbs-server</artifactId>
+      <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+    </dependency>
+  </dependencies>
+</project>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logback with JDBS's own appender. In your app, name this file logback.xml.
+  Needs jdbs-client on the classpath.
+
+  jdbs.host and jdbs.port are system properties (-Djdbs.port=7000); without
+  them, events go to localhost:6218, the server's default.
+-->
+<configuration>
+
+  <appender name="Console" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <appender name="JDBS" class="org.tauasa.apps.jdbs.client.logback.JdbsLogbackAppender">
+    <host>${jdbs.host:-localhost}</host>
+    <port>${jdbs.port:-6218}</port>
+    <level>DEBUG</level>                       <!-- the least severe level it forwards -->
+    <reconnectDelayMs>5000</reconnectDelayMs>
+  </appender>
+
+  <!--
+    Wrapping JDBS in an AsyncAppender sends from a background thread, so a slow
+    network never holds up the app. But images attached with
+    JdbsClientConnection.attachImage() are then lost: they're kept for the
+    thread that logs, and the background thread sends. This config sends
+    directly so that ImageExample's images arrive. Without images, you can use:
+
+    <appender name="ASYNC_JDBS" class="ch.qos.logback.classic.AsyncAppender">
+      <queueSize>512</queueSize>
+      <discardingThreshold>0</discardingThreshold>
+      <appender-ref ref="JDBS"/>
+    </appender>
+
+    and refer to ASYNC_JDBS below instead of JDBS.
+  -->
+
+  <root level="DEBUG">
+    <appender-ref ref="Console"/>
+    <appender-ref ref="JDBS"/>
+  </root>
+
+</configuration>

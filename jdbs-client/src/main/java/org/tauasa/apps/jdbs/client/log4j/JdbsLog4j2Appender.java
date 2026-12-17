@@ -20,7 +20,7 @@ import java.io.Serializable;
 /**
  * Log4j2 appender plugin that forwards log events to a JDBS server.
  *
- * <h3>log4j2.xml configuration</h3>
+ * <h2>log4j2.xml configuration</h2>
  * <pre>{@code
  * <Configuration packages="org.tauasa.apps.jdbs.client.log4j">
  *   <Appenders>
@@ -38,7 +38,7 @@ import java.io.Serializable;
  * </Configuration>
  * }</pre>
  *
- * <h3>Attaching images</h3>
+ * <h2>Attaching images</h2>
  * <pre>{@code
  * // Attach a PNG before the next log call on this thread:
  * JdbsClientConnection.attachImage(pngBytes, "PNG");

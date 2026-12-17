@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Log4j2 with JDBS's own <Jdbs> appender. In your app, name this file log4j2.xml.
+  Needs jdbs-client on the classpath.
+
+  jdbs.host and jdbs.port are system properties (-Djdbs.port=7000); without
+  them, events go to localhost:6218, the server's default.
+-->
+<!-- No packages="..." attribute is needed: jdbs-client's jar lists its
+     <Jdbs> plugin for Log4j2, and package scanning is deprecated. -->
+<Configuration status="WARN">
+
+  <Appenders>
+    <Console name="Console" target="SYSTEM_OUT">
+      <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level [%t] %logger{36} - %msg%n"/>
+    </Console>
+
+    <Jdbs name="Jdbs"
+          host="${sys:jdbs.host:-localhost}"
+          port="${sys:jdbs.port:-6218}"
+          level="DEBUG"
+          reconnectDelayMs="5000"/>
+  </Appenders>
+
+  <Loggers>
+    <Root level="DEBUG">
+      <AppenderRef ref="Console"/>
+      <AppenderRef ref="Jdbs"/>
+    </Root>
+  </Loggers>
+
+</Configuration>

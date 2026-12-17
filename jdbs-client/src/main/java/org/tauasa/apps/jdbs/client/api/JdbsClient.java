@@ -13,7 +13,7 @@ import java.net.InetAddress;
  * application code, <em>without</em> configuring a logging framework appender.
  * This is the class bundled in the {@code jdbs-client-lite} fat jar.
  *
- * <h3>Basic usage</h3>
+ * <h2>Basic usage</h2>
  * <pre>{@code
  * JdbsClient client = JdbsClient.connect("localhost", 6218);
  *
@@ -25,13 +25,13 @@ import java.net.InetAddress;
  * client.close();
  * }</pre>
  *
- * <h3>Sending images</h3>
+ * <h2>Sending images</h2>
  * <pre>{@code
  * byte[] chartPng = renderChartToPng(...);   // your own rendering logic
  * client.info("com.example.Dashboard", "Weekly sales chart", chartPng, "PNG");
  * }</pre>
  *
- * <h3>Full configuration</h3>
+ * <h2>Full configuration</h2>
  * <pre>{@code
  * JdbsClient client = JdbsClient.builder()
  *         .host("my-dev-machine")

@@ -21,14 +21,14 @@ import java.util.stream.Collectors;
 /**
  * TCP server – accepts JDBS client connections and dispatches {@link LogEvent}s.
  *
- * <h3>Connection statistics</h3>
+ * <h2>Connection statistics</h2>
  * <ul>
  *   <li><b>current</b>  – clients connected right now</li>
  *   <li><b>peak</b>     – maximum concurrent connections since start</li>
  *   <li><b>total</b>    – cumulative count of all ever-connected clients</li>
  * </ul>
  *
- * <h3>Forced termination</h3>
+ * <h2>Forced termination</h2>
  * Call {@link #terminateClient(String)} with a client's UUID to close it
  * immediately from the GUI.
  */
@@ -146,6 +146,14 @@ public class JdbsServer {
     }
 
     public boolean isRunning()             { return running; }
+
+    /**
+     * The port the server is listening on, or -1 before {@link #start()}.
+     * It differs from the configured port when that is 0, which asks for any free port.
+     */
+    public int getLocalPort() {
+        return serverSocket != null ? serverSocket.getLocalPort() : -1;
+    }
     public int     getCurrentClientCount() { return currentClients.get(); }
     public int     getPeakClientCount()    { return peakClients.get(); }
     public int     getTotalClientCount()   { return totalClients.get(); }

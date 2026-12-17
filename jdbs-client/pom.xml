@@ -6,7 +6,7 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>org.tauasa.apps</groupId>
+    <groupId>org.tauasa</groupId>
     <artifactId>jdbs-parent</artifactId>
     <version>1.0.0</version>
   </parent>
@@ -22,28 +22,58 @@
       <artifactId>jackson-databind</artifactId>
     </dependency>
 
+    <!--
+      The logging frameworks are optional: an app that depends on jdbs-client
+      doesn't get them, and brings the one it already logs with. Each appender
+      needs only its own framework, and JdbsClient needs neither. The fat jar
+      still bundles both.
+    -->
+
     <!-- Log4j2 appender -->
     <dependency>
       <groupId>org.apache.logging.log4j</groupId>
       <artifactId>log4j-api</artifactId>
+      <optional>true</optional>
     </dependency>
     <dependency>
       <groupId>org.apache.logging.log4j</groupId>
       <artifactId>log4j-core</artifactId>
+      <optional>true</optional>
     </dependency>
 
     <!-- SLF4J / Logback appender -->
     <dependency>
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-api</artifactId>
+      <optional>true</optional>
     </dependency>
     <dependency>
       <groupId>ch.qos.logback</groupId>
       <artifactId>logback-classic</artifactId>
+      <optional>true</optional>
+    </dependency>
+
+    <!-- Tests -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
     </dependency>
   </dependencies>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- Ship the license inside the jar. -->
+      <resource>
+        <directory>${project.basedir}/..</directory>
+        <targetPath>META-INF</targetPath>
+        <includes>
+          <include>LICENSE</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -129,7 +159,7 @@
               <!-- Exclude appender sub-packages from the JDBS classes themselves -->
               <filters>
                 <filter>
-                  <artifact>org.tauasa.apps:jdbs-client</artifact>
+                  <artifact>org.tauasa:jdbs-client</artifact>
                   <excludes>
                     <exclude>org/tauasa/apps/jdbs/client/log4j/**</exclude>
                     <exclude>org/tauasa/apps/jdbs/client/logback/**</exclude>
