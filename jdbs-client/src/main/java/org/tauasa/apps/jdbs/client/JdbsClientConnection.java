@@ -162,6 +162,7 @@ public class JdbsClientConnection {
         if (closed.get()) return;
         socketLock.lock();
         try {
+            if (out != null) return; // already connected
             Socket s = new Socket(config.getHost(), config.getPort());
             s.setTcpNoDelay(true);
             s.setKeepAlive(true);
@@ -192,8 +193,18 @@ public class JdbsClientConnection {
     private synchronized void scheduleReconnect() {
         if (closed.get()) return;
         if (reconnectFuture != null && !reconnectFuture.isDone()) return; // already scheduled
-        reconnectFuture = scheduler.schedule(this::connect,
+        reconnectFuture = scheduler.schedule(this::reconnect,
                 config.getReconnectDelayMs(), TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * One retry.  It forgets its own future first: while this task runs, that
+     * future isn't done, so a failed attempt would otherwise find a retry
+     * "already scheduled" and never book the next one.
+     */
+    private void reconnect() {
+        synchronized (this) { reconnectFuture = null; }
+        connect();
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────────

@@ -9,6 +9,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
@@ -47,7 +48,8 @@ class ClientHandler implements Runnable {
     public void run() {
         log.info("Client connected: {} (id={})", remoteAddress, id);
         try (BufferedReader reader =
-                     new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
+                     new BufferedReader(new InputStreamReader(socket.getInputStream(),
+                             StandardCharsets.UTF_8))) {   // clients write UTF-8
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.isBlank()) continue;

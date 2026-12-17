@@ -146,6 +146,14 @@ public class JdbsServer {
     }
 
     public boolean isRunning()             { return running; }
+
+    /**
+     * The port the server is listening on, or -1 before {@link #start()}.
+     * It differs from the configured port when that is 0, which asks for any free port.
+     */
+    public int getLocalPort() {
+        return serverSocket != null ? serverSocket.getLocalPort() : -1;
+    }
     public int     getCurrentClientCount() { return currentClients.get(); }
     public int     getPeakClientCount()    { return peakClients.get(); }
     public int     getTotalClientCount()   { return totalClients.get(); }
